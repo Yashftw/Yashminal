@@ -18,7 +18,11 @@ const BioPanel = () => {
           </div>
           <div>
             <span className="text-muted-foreground">CLASSIFICATION: </span>
-            <span className="text-foreground">CLOUD ENGINEER IN TRAINING</span>
+            <span className="text-foreground">FULL-STACK DEVELOPER | AI AUTOMATION</span>
+          </div>
+          <div>
+            <span className="text-muted-foreground">LOCATION: </span>
+            <span className="text-foreground">DELHI NCR, INDIA</span>
           </div>
           <div>
             <span className="text-muted-foreground">STATUS: </span>

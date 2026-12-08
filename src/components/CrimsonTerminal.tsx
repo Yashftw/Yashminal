@@ -92,7 +92,7 @@ const CrimsonTerminal = () => {
         setPopup({
           title: "ARCHIVE RECORD",
           content:
-            "NAME: YASHRAJ YADAV\nALIAS: YASHFTW\nCLASSIFICATION: CLOUD ENGINEER IN TRAINING\nSTATUS: ACTIVE AND GROWING",
+            "NAME: YASHRAJ YADAV\nALIAS: YASHFTW\nCLASSIFICATION: FULL-STACK DEVELOPER | AI AUTOMATION\nSTATUS: ACTIVE AND GROWING",
         });
         newLines.push({ type: "output", text: "▸ ACCESSING ARCHIVE RECORD..." });
         break;

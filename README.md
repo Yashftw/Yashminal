@@ -48,11 +48,6 @@ Yashminal is a portfolio designed as an interactive retro-futuristic operating s
 - **Overview**: Unified cloud cost intelligence and visibility platform aggregating spend across multi-cloud infrastructure.
 - **Architecture**: REST aggregation services pulling normalized cost metrics from AWS Cost Explorer, Azure Cost Management, and Google Cloud Billing APIs with anomaly signals and savings alerts.
 
-### 6. Odoo-Connected GenAI Assistant on Google Cloud
-- **Status**: Work in Progress
-- **Tech Stack**: Odoo, Generative AI, Google Cloud
-- **Overview**: Enterprise conversational assistant integrated with Odoo ERP workflows deployed on Google Cloud infrastructure.
-
 ---
 
 ## System Applications and Features

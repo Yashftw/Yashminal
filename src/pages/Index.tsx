@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import BootSequence from "@/os/BootSequence";
-import Desktop from "@/os/Desktop";
+import Portfolio from "@/site/Portfolio";
 import { sfx } from "@/os/sound";
 
 type Phase = "boot" | "desktop" | "off";
@@ -25,7 +25,7 @@ const Index = () => {
     setPhase("off");
   }, []);
 
-  if (phase === "desktop") return <Desktop onRestart={restart} onShutdown={shutdown} />;
+  if (phase === "desktop") return <Portfolio onRestart={restart} onShutdown={shutdown} />;
 
   return (
     <BootSequence

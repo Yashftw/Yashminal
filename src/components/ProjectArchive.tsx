@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import PanelWrapper from "./PanelWrapper";
 import { guideBus } from "@/os/guideBus";
 
-interface Project {
+export interface Project {
   id: string;
   name: string;
   description: string;
   status: string;
   techStack: string[];
   details: string;
+  /** Measured results, straight from the resume. */
+  highlights?: string[];
   githubUrl?: string;
   websiteUrl?: string;
   image?: string; // main-screen screenshot, served from /public/projects
@@ -17,14 +19,14 @@ interface Project {
   sysLabel: string;
 }
 
-const projects: Project[] = [
+export const projects: Project[] = [
   {
     id: "PROJ_01",
     name: "BRAIN BLOX",
     status: "STABLE",
     techStack: ["React", "TypeScript", "Tailwind", "Supabase", "Gemini AI"],
-    description: "An AI-powered flashcard study platform with FSRS scheduling.",
-    details: "Automated PDF-to-flashcard generation using Gemini AI, with spaced repetition scheduling for optimal learning.",
+    description: "An AI flashcard study platform with FSRS spaced repetition scheduling.",
+    details: "Automated PDF-to-flashcard generation with Gemini prompts, with FSRS spaced repetition scheduling for optimal learning.",
     githubUrl: "https://github.com/Yashftw/Brainblox",
     websiteUrl: "https://pixel-perfect-vision-cuemath-flashc-opal.vercel.app/",
     image: "/projects/brainblox.png",
@@ -34,18 +36,6 @@ const projects: Project[] = [
   },
   {
     id: "PROJ_02",
-    name: "ODOO-CONNECTED GENAI ASSISTANT ON GOOGLE CLOUD",
-    status: "WORK IN PROGRESS",
-    techStack: ["Odoo", "Generative AI", "Google Cloud"],
-    description: "An Odoo-connected GenAI assistant built on Google Cloud. Project details coming soon.",
-    details: "Project details will be added soon.",
-    image: "/projects/odoo-genai.png",
-    accent: "245 75% 68%",
-    icon: "✦",
-    sysLabel: "ODOO.GENAI",
-  },
-  {
-    id: "PROJ_03",
     name: "HELP ME FIX IT",
     status: "STABLE",
     techStack: ["React", "Node.js", "WebRTC"],
@@ -59,12 +49,16 @@ const projects: Project[] = [
     sysLabel: "REPAIR.SYS",
   },
   {
-    id: "PROJ_04",
-    name: "SERVERLESS INTELLIGENCE DOCUMENT PIPELINE",
+    id: "PROJ_03",
+    name: "LE'DOC: AI DOCUMENT AUTOMATION PIPELINE",
     status: "STABLE",
-    techStack: ["AWS", "Step Functions", "Textract", "DynamoDB", "Python", "Gemini AI"],
-    description: "Decoupled serverless document processing pipeline with automated extraction and confidence scoring.",
+    techStack: ["Python", "AWS Step Functions", "AWS Textract", "Gemini", "React"],
+    description: "Serverless pipeline that turns uploaded PDFs into structured JSON, end to end.",
     details: "Event-driven architecture on AWS using Step Functions, S3, Textract OCR, and Gemini AI. Features Pydantic schema validation, human-in-the-loop review queues, and Le'Blanc document QA assistant.",
+    highlights: [
+      "Uploaded PDFs flow through AWS Textract OCR and Gemini prompt-based extraction into structured JSON.",
+      "Every step is orchestrated and monitored as a serverless workflow in AWS Step Functions.",
+    ],
     githubUrl: "https://github.com/Yashftw/Serverless-document-intelligence-pipeline",
     image: "/projects/docintel.png",
     accent: "160 84% 45%",
@@ -72,12 +66,12 @@ const projects: Project[] = [
     sysLabel: "DOCINTEL.SYS",
   },
   {
-    id: "PROJ_05",
-    name: "RAG BASED LOCAL AI",
+    id: "PROJ_04",
+    name: "SURV-AI-OR: LOCAL RAG AGENT",
     status: "OPERATIONAL",
-    techStack: ["Python", "LangChain", "Ollama", "ChromaDB", "FastAPI"],
-    description: "Privacy-focused local Retrieval-Augmented Generation assistant running on consumer hardware.",
-    details: "Local RAG pipeline leveraging quantized LLMs and vector embeddings for semantic document search, achieving sub-second inference latency with zero cloud dependency.",
+    techStack: ["Python", "RAG", "Llama", "TinyLlama", "ChromaDB"],
+    description: "A retrieval-augmented generation agent that runs fully offline on a local machine.",
+    details: "Answers questions over Wikipedia data using Llama and TinyLlama models with a ChromaDB vector store, with zero cloud dependency.",
     githubUrl: "https://github.com/Yashftw",
     image: "/projects/local-rag.png",
     accent: "185 85% 55%",
@@ -85,7 +79,7 @@ const projects: Project[] = [
     sysLabel: "LOCAL.RAG",
   },
   {
-    id: "PROJ_06",
+    id: "PROJ_05",
     name: "MULTI CLOUD COST DASHBOARD",
     status: "WORK IN PROGRESS",
     techStack: ["Azure", "AWS", "GCP", "React", "Node.js"],
@@ -97,7 +91,7 @@ const projects: Project[] = [
     sysLabel: "LEDGER.SYS",
   },
   {
-    id: "PROJ_07",
+    id: "PROJ_06",
     name: "3AM",
     status: "STABLE",
     techStack: ["React", "TypeScript", "Tailwind", "Framer Motion", "Firebase", "PWA"],
@@ -111,7 +105,7 @@ const projects: Project[] = [
     sysLabel: "NIGHT.SYS",
   },
   {
-    id: "PROJ_08",
+    id: "PROJ_07",
     name: "TUBESHELF",
     status: "STABLE",
     techStack: ["JavaScript", "HTML", "CSS", "Chrome Extension (MV3)"],
@@ -122,6 +116,22 @@ const projects: Project[] = [
     accent: "0 85% 60%",
     icon: "▶",
     sysLabel: "SHELF.EXT",
+  },
+  {
+    id: "PROJ_08",
+    name: "MULTILINGUAL SENTIMENT ANALYSIS SYSTEM",
+    status: "PATENT APPLICATION FILED",
+    techStack: ["Python", "Flask", "React", "MongoDB", "NLP"],
+    description: "A real-time multilingual sentiment analysis system, built as team lead.",
+    details: "Python and Flask NLP backend with a React frontend and MongoDB storage, analysing sentiment across languages in real time.",
+    highlights: [
+      "Led a 5-member team and delivered 2 weeks ahead of schedule.",
+      "Took the team through a patent application filing for the system.",
+    ],
+    image: "/projects/sentiment.png",
+    accent: "48 95% 58%",
+    icon: "◉",
+    sysLabel: "SENTIMENT.ML",
   },
 ];
 
@@ -148,7 +158,8 @@ const ProjectShot = ({ project }: { project: Project }) => {
   );
 };
 
-const statusColor: Record<string, string> = {
+export const statusColor: Record<string, string> = {
+  "PATENT APPLICATION FILED": "text-primary",
   STABLE: "text-crimson-glow",
   OPERATIONAL: "text-primary",
   "WORK IN PROGRESS": "text-muted-foreground",

@@ -22,19 +22,19 @@ interface PostLine {
 
 const POST_LINES: PostLine[] = [
   { at: 0, text: "YASHMINAL BIOS v2.6.1 - (C) 2026 YASHFTW SYSTEMS", tone: "head", beep: 1000 },
-  { at: 260, text: "CPU : NEON-CORE X9 @ 4.20 GHz ................ OK" },
-  { at: 480, text: "BIOS DATE : 10/26/26   BUILD : GLITCH-STABLE", tone: "dim" },
-  { at: 760, text: "@MEM" },
-  { at: 1950, text: "DETECTING PRIMARY MASTER ... PORTFOLIO.HDD 512GB", seek: true },
-  { at: 2150, text: "DETECTING PRIMARY SLAVE ... NONE", tone: "dim", seek: true },
-  { at: 2350, text: "DISPLAY : NEON-CRT 1920x1080 ................. OK", seek: true },
-  { at: 2550, text: "AUDIO   : SYNTH-16 ........................... OK" },
-  { at: 2750, text: "NETWORK : LINK ESTABLISHED ................... OK" },
-  { at: 3050, text: "PRESS [DEL] TO ENTER SETUP ... (ACCESS DENIED)", tone: "dim", beep: 700 },
-  { at: 3450, text: "BOOTING FROM PORTFOLIO.HDD ...", tone: "head", beep: 1300 },
+  { at: 130, text: "CPU : NEON-CORE X9 @ 4.20 GHz ................ OK" },
+  { at: 240, text: "BIOS DATE : 10/26/26   BUILD : GLITCH-STABLE", tone: "dim" },
+  { at: 380, text: "@MEM" },
+  { at: 975, text: "DETECTING PRIMARY MASTER ... PORTFOLIO.HDD 512GB", seek: true },
+  { at: 1075, text: "DETECTING PRIMARY SLAVE ... NONE", tone: "dim", seek: true },
+  { at: 1175, text: "DISPLAY : NEON-CRT 1920x1080 ................. OK", seek: true },
+  { at: 1275, text: "AUDIO   : SYNTH-16 ........................... OK" },
+  { at: 1375, text: "NETWORK : LINK ESTABLISHED ................... OK" },
+  { at: 1525, text: "PRESS [DEL] TO ENTER SETUP ... (ACCESS DENIED)", tone: "dim", beep: 700 },
+  { at: 1725, text: "BOOTING FROM PORTFOLIO.HDD ...", tone: "head", beep: 1300 },
 ];
-const POST_END = 4000;
-const LOAD_MS = 2800;
+const POST_END = 2000;
+const LOAD_MS = 1400;
 
 const LOAD_STEPS = [
   "mounting /dev/portfolio",
@@ -105,7 +105,7 @@ const BootSequence = ({ onDone, startAt = "off", notice }: Props) => {
     sfx.staticBurst(0.35, 0.3);
     setStage("flash");
     stopHum.current?.();
-    window.setTimeout(onDone, 520);
+    window.setTimeout(onDone, 260);
   }, [onDone, clearAll]);
 
   const toLoad = useCallback(() => {
@@ -123,9 +123,9 @@ const BootSequence = ({ onDone, startAt = "off", notice }: Props) => {
   useEffect(() => {
     if (stage !== "warm") return;
     stopHum.current = sfx.startHum();
-    sfx.staticBurst(1.1, 0.3);
-    sfx.whine(2);
-    later(() => setStage("post"), 1300);
+    sfx.staticBurst(0.55, 0.3);
+    sfx.whine(1);
+    later(() => setStage("post"), 650);
   }, [stage, later]);
 
   /* POST: scripted BIOS lines + memory count */
@@ -141,14 +141,14 @@ const BootSequence = ({ onDone, startAt = "off", notice }: Props) => {
           const total = 65536;
           const start = performance.now();
           const tick = window.setInterval(() => {
-            const p = Math.min(1, (performance.now() - start) / 1100);
+            const p = Math.min(1, (performance.now() - start) / 550);
             setMem(Math.round(total * p));
             if (Math.random() < 0.5) sfx.seek();
             if (p >= 1) {
               window.clearInterval(tick);
               sfx.beep(1000, 0.1);
             }
-          }, 55);
+          }, 28);
           timers.current.push(tick);
         }
       }, l.at),
@@ -168,7 +168,7 @@ const BootSequence = ({ onDone, startAt = "off", notice }: Props) => {
       const eased = p < 0.5 ? p * 0.8 : 0.4 + (p - 0.5) * 1.2;
       setProgress(Math.min(1, eased));
       setLoadStep(Math.min(LOAD_STEPS.length - 1, Math.floor(p * LOAD_STEPS.length)));
-      if (now - lastSeek > 130 + Math.random() * 120) {
+      if (now - lastSeek > 65 + Math.random() * 60) {
         sfx.seek();
         lastSeek = now;
       }

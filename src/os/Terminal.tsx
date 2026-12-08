@@ -37,7 +37,7 @@ const HELP = [
   "  reboot | shutdown",
 ];
 
-const Terminal = ({ os }: { os: OSApi }) => {
+const Terminal = ({ os, autoFocus = true }: { os: OSApi; autoFocus?: boolean }) => {
   const [lines, setLines] = useState<Line[]>([
     { kind: "out", text: "YASHMINAL OS [Version 1.0.26]" },
     { kind: "dim", text: 'Type "help" for available commands.' },
@@ -49,8 +49,8 @@ const Terminal = ({ os }: { os: OSApi }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
   useEffect(() => {
     scroller.current?.scrollTo(0, scroller.current.scrollHeight);
   }, [lines]);
@@ -83,9 +83,9 @@ const Terminal = ({ os }: { os: OSApi }) => {
       } else say(`open: no such app "${rest[0] ?? ""}". Try "ls".`);
     } else if (name === "ls" || name === "dir")
       say(...Object.keys(OPENERS).map((k) => `  ${k}.exe`), "  terminal.exe");
-    else if (name === "whoami") say("yashraj yadav (yashftw) - cloud engineer in training");
+    else if (name === "whoami") say("yashraj yadav (yashftw) - full-stack developer | ai automation");
     else if (name === "yashftw")
-      say("NAME: YASHRAJ YADAV", "ALIAS: YASHFTW", "CLASS: CLOUD ENGINEER IN TRAINING", "STATUS: ACTIVE AND GROWING");
+      say("NAME: YASHRAJ YADAV", "ALIAS: YASHFTW", "CLASS: FULL-STACK DEVELOPER | AI AUTOMATION", "STATUS: ACTIVE AND GROWING");
     else if (name === "whatabtme") say("One good looking fella.");
     else if (name === "neofetch")
       say(
@@ -144,7 +144,7 @@ const Terminal = ({ os }: { os: OSApi }) => {
     <div
       className="h-full overflow-y-auto bg-black/80 p-3 font-terminal text-lg leading-tight"
       ref={scroller}
-      onClick={() => inputRef.current?.focus()}
+      onClick={() => inputRef.current?.focus({ preventScroll: true })}
     >
       {lines.map((l, i) =>
         l.kind === "art" ? (

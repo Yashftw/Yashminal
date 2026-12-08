@@ -705,7 +705,7 @@
 
 /* CRT tube charging: a bright line opens into the full picture */
 .crt-warmup {
-  animation: crtWarm 1.25s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation: crtWarm 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   transform-origin: center;
   background: #fff;
 }
@@ -742,7 +742,7 @@
   76% { text-shadow: 1px 0 rgba(255, 0, 110, 0.5), -1px 0 rgba(0, 255, 240, 0.5), 0 0 22px hsl(var(--primary)); }
 }
 .boot-bar-glow { box-shadow: 0 0 18px hsl(var(--primary) / 0.35); }
-.boot-flash { animation: bootFlash 0.52s steps(5) forwards; background: hsl(var(--primary)); }
+.boot-flash { animation: bootFlash 0.26s steps(5) forwards; background: hsl(var(--primary)); }
 @keyframes bootFlash {
   0% { opacity: 0; }
   20% { opacity: 1; transform: scaleY(0.02); }
@@ -883,4 +883,70 @@ html { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .guide-out, .guide-in, .profile-glitch-in { animation-duration: 0.01s; animation-delay: 0s; }
+}
+
+/* =====================================================================
+   Scrolling portfolio: sections and cards glitch in as they scroll up
+   ===================================================================== */
+
+html { scroll-behavior: smooth; }
+
+/* Cards and rows: a shorter cut of the window glitch */
+.item-glitch-in { animation: itemGlitchIn 0.5s steps(1) both; }
+@keyframes itemGlitchIn {
+  0%   { opacity: 0; transform: scale(1, 0.02); }
+  12%  { opacity: 1; transform: scale(1.04, 0.1) translateX(-12px); filter: brightness(3); }
+  28%  { transform: translateX(14px) skewX(-5deg); clip-path: inset(0 0 58% 0); filter: drop-shadow(6px 0 #ff006e) drop-shadow(-6px 0 #00fff0); }
+  44%  { transform: translateX(-9px); clip-path: inset(32% 0 0 0); filter: hue-rotate(90deg) brightness(1.5); }
+  60%  { transform: translateX(5px) skewX(2deg); clip-path: inset(0); filter: drop-shadow(3px 0 #ff006e) drop-shadow(-3px 0 #00fff0); }
+  78%  { transform: translateX(-2px); filter: brightness(1.25); }
+  100% { opacity: 1; transform: none; filter: none; clip-path: none; }
+}
+
+/* Nav: slim scrollbar-free strip and a glowing progress line */
+.nav-strip { scrollbar-width: none; }
+.nav-strip::-webkit-scrollbar { display: none; }
+.scroll-bar { transform: scaleX(0); transition: none; box-shadow: 0 0 10px hsl(var(--primary)); }
+
+/* Project visuals */
+.proj-shot { transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease; filter: saturate(0.9); }
+.proj-card:hover .proj-shot { transform: scale(1.05); filter: saturate(1.1); }
+/* the bay a visual sits in: any space left over shows a faint accent grid */
+.proj-bay {
+  background-color: hsl(var(--background));
+  background-image:
+    linear-gradient(hsl(var(--proj) / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--proj) / 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.proj-lines {
+  background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(0, 0, 0, 0.12) 2px 4px);
+  mix-blend-mode: multiply;
+}
+.proj-beam {
+  height: 34%;
+  background: linear-gradient(180deg, transparent, hsl(var(--proj) / 0.22) 70%, hsl(var(--proj) / 0.75) 98%, transparent);
+  transform: translateY(-110%);
+  animation: projBeam 4.5s linear infinite;
+}
+@keyframes projBeam {
+  0%   { transform: translateY(-110%); }
+  60%, 100% { transform: translateY(330%); }
+}
+.proj-schematic {
+  background-image:
+    linear-gradient(hsl(var(--proj) / 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--proj) / 0.14) 1px, transparent 1px),
+    radial-gradient(circle at 50% 45%, hsl(var(--proj) / 0.2), transparent 65%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+  animation: projGrid 6s linear infinite;
+}
+@keyframes projGrid { to { background-position: 0 28px, 28px 0, 0 0; } }
+.proj-eq { height: 6px; animation: projEq 0.8s ease-in-out infinite alternate; }
+@keyframes projEq { from { height: 4px; } to { height: 24px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .item-glitch-in { animation-duration: 0.01s; animation-delay: 0s !important; }
+  .proj-beam, .proj-schematic, .proj-eq { animation: none; }
 }

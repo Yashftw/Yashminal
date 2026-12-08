@@ -42,7 +42,7 @@ const systemStatuses = [
 ];
 const activeStatuses = ["ACTIVE", "COMPLETED"];
 
-const StatusApp = () => (
+export const StatusApp = () => (
   <PanelWrapper title="SYSTEM STATUS" icon="◈">
     <div className="ascii-rule text-[10px] mb-3">
       <span>DIAGNOSTICS</span>
@@ -77,7 +77,7 @@ const StatusApp = () => (
   </PanelWrapper>
 );
 
-const LinksApp = () => (
+export const LinksApp = () => (
   <PanelWrapper title="TRANSMISSION" icon="▣">
     <div className="font-terminal text-base space-y-3">
       <div className="text-muted-foreground">▸ OUTBOUND CHANNELS:</div>
@@ -130,7 +130,7 @@ const ResumeApp = () => (
   </div>
 );
 
-const MusicApp = () => (
+export const MusicApp = () => (
   <div className="flex flex-col items-center gap-4 p-6 text-center">
     <div className="flex h-16 items-end gap-1.5" aria-hidden="true">
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -142,12 +142,12 @@ const MusicApp = () => (
       ))}
     </div>
     <MusicPlayer />
-    <p className="font-terminal text-base text-muted-foreground">Ambient loop. Keep this window open to keep it playing.</p>
+    <p className="font-terminal text-base text-muted-foreground">Ambient loop. Press play to keep it running while you read.</p>
   </div>
 );
 
 /* The original 1993 DOOM source (linuxdoom 1.10) compiled to WebAssembly, see doom-build/. */
-const DoomApp = ({ os }: { os: OSApi }) => {
+export const DoomApp = ({ os }: { os: OSApi }) => {
   const frame = useRef<HTMLIFrameElement>(null);
   const sendMute = useCallback(() => {
     frame.current?.contentWindow?.postMessage({ type: "mute", muted: os.muted }, "*");

@@ -9,8 +9,8 @@ import { TASKBAR_H, type Win } from "./Window";
 
 const INTRO: Record<string, string> = {
   home: "Welcome. Open any app and I'll explain it, once.",
-  about: "This is the dossier on Yash: who he is, what he's studying and the face behind the handle.",
-  projects: "Eight builds live in here. Hover a card and I'll tell you what it is, click to open its file.",
+  about: "This is the dossier on Yash: who he is, what he builds and the face behind the handle.",
+  projects: "Seven builds live in here. Hover a card and I'll tell you what it is, click to open its file.",
   skills: "Skill diagnostics: the tools and tech Yash works with, rated by how deep he's gone.",
   objectives: "Objectives: where Yash is heading and the capabilities he's building toward.",
   contact: "Want to hire him or just say hi? Fill this out and the message goes straight to his inbox.",
@@ -22,6 +22,22 @@ const INTRO: Record<string, string> = {
   terminal: "A real shell. Type help, then try open projects. Or dragon if you're feeling brave.",
 };
 
+/* Same guide on the scrolling page: it stays in its corner and introduces each
+   section the first time it glitches into view. */
+const SCROLL_INTRO: Record<string, string> = {
+  home: "Welcome. Scroll down and I'll walk you through the file, section by section.",
+  about: "This is the dossier on Yash: who he is, what he builds and the face behind the handle.",
+  certs: "Certifications: Oracle AI Foundations, plus Google Cloud Digital Leader training.",
+  skills: "Skill diagnostics: the tools and tech Yash works with, grouped the way his resume lists them.",
+  projects: "Every build lives in here, with a screenshot, the architecture and what it achieved.",
+  experience: "Professional experience: full-stack web developer at Ethixweb, from dashboards to client sites.",
+  education: "Where he studied, plus the teams he led and mentored.",
+  objectives: "Objectives: where Yash is heading. Click one to load the details.",
+  terminal: "A real shell. Type help, then try projects. Or dragon if you're feeling brave.",
+  doom: "Yes, it really is DOOM. Yash compiled the original 1993 source to WebAssembly. Arrows or WASD to move, Ctrl to shoot.",
+  contact: "Want to hire him or just say hi? Fill this out and the message goes straight to his inbox.",
+};
+
 interface Job {
   appId: string;
   text: string;
@@ -30,7 +46,16 @@ interface Job {
 const W = 230; // widget width (bubble + sprite)
 const H = 215; // widget height with a bubble, used for placement
 
-const Guide = ({ wins, mobile }: { wins: Win[]; mobile: boolean }) => {
+const NO_WINS: Win[] = [];
+
+interface GuideProps {
+  wins?: Win[];
+  mobile: boolean;
+  /** Scrolling page: no windows to hop between, so stay put in the corner. */
+  anchored?: boolean;
+}
+
+const Guide = ({ wins = NO_WINS, mobile, anchored = false }: GuideProps) => {
   const [pos, setPos] = useState<{ x: number; bottom: number } | null>(null); // null = home corner
   const [text, setText] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -141,7 +166,7 @@ const Guide = ({ wins, mobile }: { wins: Win[]; mobile: boolean }) => {
     }
     busy.current = true;
 
-    if (job.appId === "home") {
+    if (job.appId === "home" || anchored) {
       speak(job.text, next);
       return;
     }
@@ -152,7 +177,7 @@ const Guide = ({ wins, mobile }: { wins: Win[]; mobile: boolean }) => {
       return;
     }
     glitchTo(to, () => speak(job.text, next));
-  }, [glitchTo, placeFor, speak]);
+  }, [glitchTo, placeFor, speak, anchored]);
 
   const enqueue = useCallback(
     (job: Job) => {
@@ -164,13 +189,16 @@ const Guide = ({ wins, mobile }: { wins: Win[]; mobile: boolean }) => {
 
   useEffect(() => {
     if (mobile) return;
+    const intro = anchored ? SCROLL_INTRO : INTRO;
     const onOpen = (e: Event) => {
       const { appId } = (e as CustomEvent<{ appId: string }>).detail;
       const key = `open:${appId}`;
-      if (seen.current.has(key) || !INTRO[appId]) return;
+      if (seen.current.has(key) || !intro[appId]) return;
       seen.current.add(key);
+      // fast scrolling: only the newest section is worth talking about
+      if (anchored) queue.current = [];
       // wait for the window's own glitch-in to settle before moving over
-      later(() => enqueue({ appId, text: INTRO[appId] }), 750);
+      later(() => enqueue({ appId, text: intro[appId] }), 750);
     };
     const onHint = (e: Event) => {
       const { appId, key, text: t } = (e as CustomEvent<{ appId: string; key: string; text: string }>).detail;
@@ -182,7 +210,7 @@ const Guide = ({ wins, mobile }: { wins: Win[]; mobile: boolean }) => {
     window.addEventListener("guide:open", onOpen);
     window.addEventListener("guide:hint", onHint);
     seen.current.add("open:home");
-    later(() => enqueue({ appId: "home", text: INTRO.home }), 1400);
+    later(() => enqueue({ appId: "home", text: intro.home }), 1400);
     const ts = timers.current;
     return () => {
       window.removeEventListener("guide:open", onOpen);
@@ -191,13 +219,19 @@ const Guide = ({ wins, mobile }: { wins: Win[]; mobile: boolean }) => {
         window.clearTimeout(t);
         window.clearInterval(t);
       });
+      // a speech cut off mid-sentence must not leave the guide stuck "busy"
+      timers.current = [];
+      queue.current = [];
+      busy.current = false;
+      setText(null);
+      setFx("");
     };
-  }, [mobile, enqueue, later]);
+  }, [mobile, enqueue, later, anchored]);
 
   if (mobile) return null;
 
   const x = pos ? pos.x : vw - W - 12;
-  const bottom = pos ? pos.bottom : TASKBAR_H + 10;
+  const bottom = pos ? pos.bottom : anchored ? 14 : TASKBAR_H + 10;
   const frame = FRAMES[frameIdx] ?? FRAMES[0];
 
   const onClick = () => {
@@ -212,7 +246,7 @@ const Guide = ({ wins, mobile }: { wins: Win[]; mobile: boolean }) => {
 
   return (
     <div
-      className={`absolute flex flex-col items-end gap-2 select-none ${
+      className={`${anchored ? "fixed" : "absolute"} flex flex-col items-end gap-2 select-none ${
         fx === "out" ? "guide-out" : fx === "in" ? "guide-in" : ""
       }`}
       style={{ left: x, bottom, width: W, zIndex: 8000, pointerEvents: "none" }}
