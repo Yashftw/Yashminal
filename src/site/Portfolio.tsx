@@ -127,6 +127,14 @@ const Portfolio = ({ onRestart, onShutdown }: Props) => {
   const [active, setActive] = useState("home");
   const [doomOn, setDoomOn] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
+  // The entrance animation must come off once it has played: while it is
+  // applied, pop-ups inside the page are positioned against the whole page
+  // instead of the screen and end up out of view.
+  const [entering, setEntering] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setEntering(false), 900);
+    return () => window.clearTimeout(t);
+  }, []);
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => sfx.subscribe(() => setMuted(sfx.isMuted())), []);
@@ -304,7 +312,7 @@ const Portfolio = ({ onRestart, onShutdown }: Props) => {
         />
       </nav>
 
-      <main className="desktop-in relative z-10" style={{ paddingTop: NAV_H }}>
+      <main className={`relative z-10 ${entering ? "desktop-in" : ""}`} style={{ paddingTop: NAV_H }}>
         {/* ---------- hero ---------- */}
         <header
           id="home"
@@ -574,7 +582,7 @@ const Portfolio = ({ onRestart, onShutdown }: Props) => {
                 <ContactPanel />
               </GlitchSection>
               <GlitchSection id="links" title="Links.exe" icon={Link2}>
-                <LinksApp />
+                <LinksApp onResume={openResume} />
               </GlitchSection>
             </div>
           </div>

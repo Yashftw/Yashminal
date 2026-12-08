@@ -77,13 +77,14 @@ export const StatusApp = () => (
   </PanelWrapper>
 );
 
-export const LinksApp = () => (
+/** `onResume`: open the resume in the page's own viewer instead of leaving it. */
+export const LinksApp = ({ onResume }: { onResume?: () => void }) => (
   <PanelWrapper title="TRANSMISSION" icon="▣">
     <div className="font-terminal text-base space-y-3">
       <div className="text-muted-foreground">▸ OUTBOUND CHANNELS:</div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {channels.map((ch) => (
-          <ExternalLinkDialog key={ch.label} href={ch.href}>
+        {channels.map((ch) => {
+          const card = (
             <div
               className="lift-hover hud-box hud-glow hover-shimmer group"
               style={{
@@ -106,8 +107,17 @@ export const LinksApp = () => (
                 <div className="text-xs text-foreground mt-1">{ch.sub}</div>
               </div>
             </div>
-          </ExternalLinkDialog>
-        ))}
+          );
+          return ch.label === "RESUME" && onResume ? (
+            <button key={ch.label} onClick={onResume} className="interactive block w-full text-left text-foreground">
+              {card}
+            </button>
+          ) : (
+            <ExternalLinkDialog key={ch.label} href={ch.href}>
+              {card}
+            </ExternalLinkDialog>
+          );
+        })}
       </div>
       <div className="mt-3 text-xs text-muted-foreground border-t border-border pt-3">
         <span className="blink-cursor">AWAITING TRANSMISSION INPUT</span>

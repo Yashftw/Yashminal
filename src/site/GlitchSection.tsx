@@ -43,11 +43,17 @@ export const GlitchItem = ({
   delay?: number;
 }) => {
   const { ref, shown } = useReveal<HTMLDivElement>(0.15);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const t = window.setTimeout(() => setSettled(true), delay + 600);
+    return () => window.clearTimeout(t);
+  }, [shown, delay]);
   return (
     <div
       ref={ref}
-      className={`${shown ? "item-glitch-in" : "opacity-0"} ${className}`}
-      style={shown && delay ? { animationDelay: `${delay}ms` } : undefined}
+      className={`${shown ? (settled ? "" : "item-glitch-in") : "opacity-0"} ${className}`}
+      style={shown && !settled && delay ? { animationDelay: `${delay}ms` } : undefined}
     >
       {children}
     </div>
