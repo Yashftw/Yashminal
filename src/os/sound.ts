@@ -78,6 +78,59 @@ function burst(dur: number, vol: number, filter: BiquadFilterType, freq: number,
   src.stop(t + dur + 0.02);
 }
 
+/* Hard-clipped, bit-crushed transfer curve: whatever goes in comes out as a few
+   harsh steps, which is what makes the glitch sounds gritty instead of clean. */
+let crushCurve: Float32Array<ArrayBuffer> | null = null;
+function crusher(c: AudioContext, level: number): WaveShaperNode | null {
+  if (!master) return null;
+  if (!crushCurve) {
+    const n = 512;
+    crushCurve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n - 1)) * 2 - 1;
+      crushCurve[i] = Math.round(Math.tanh(x * 7) * 3) / 3;
+    }
+  }
+  const shaper = c.createWaveShaper();
+  shaper.curve = crushCurve;
+  const out = c.createGain();
+  out.gain.value = level;
+  shaper.connect(out).connect(master);
+  return shaper;
+}
+
+/** One hard-gated blip: no fade, so it lands as a click rather than a note. */
+function blip(c: AudioContext, dest: AudioNode, t: number, freq: number, dur: number, type: OscillatorType = "square") {
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0, c.currentTime);
+  g.gain.setValueAtTime(0.9, t);
+  g.gain.setValueAtTime(0, t + dur);
+  o.connect(g).connect(dest);
+  o.start(t);
+  o.stop(t + dur + 0.01);
+}
+
+/** A sliver of noise, gated just as hard. */
+function tick(c: AudioContext, dest: AudioNode, t: number, dur: number, hp: number) {
+  const src = c.createBufferSource();
+  src.buffer = noise(c);
+  const f = c.createBiquadFilter();
+  f.type = "highpass";
+  f.frequency.value = hp;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, c.currentTime);
+  g.gain.setValueAtTime(0.8, t);
+  g.gain.setValueAtTime(0, t + dur);
+  src.connect(f).connect(g).connect(dest);
+  src.start(t, Math.random());
+  src.stop(t + dur + 0.01);
+}
+
+const GLITCH_PITCHES = [90, 180, 420, 760, 1300, 2400, 3600, 5200];
+
 export const sfx = {
   unlock() {
     ensure();
@@ -172,11 +225,24 @@ export const sfx = {
     burst(0.025 + Math.random() * 0.03, 0.35, "bandpass", f, 4);
   },
 
-  /** Window-open glitch zap. */
+  /** Section glitch-in: a stuttering run of distorted clicks at jumbled
+   *  pitches, then a short crushed buzz as the picture locks. */
   zap() {
-    burst(0.18, 0.4, "bandpass", 2400, 1.5);
-    tone(1500, 0.16, "square", 0.07, 0, 90);
-    burst(0.05, 0.3, "highpass", 4000, 1, 0.12);
+    const c = ensure();
+    if (!c) return;
+    const dest = crusher(c, 0.17);
+    if (!dest) return;
+    let t = c.currentTime + 0.005;
+    const steps = 6 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < steps; i++) {
+      const f = GLITCH_PITCHES[Math.floor(Math.random() * GLITCH_PITCHES.length)];
+      blip(c, dest, t, f, 0.005 + Math.random() * 0.014);
+      if (Math.random() < 0.6) tick(c, dest, t + 0.002, 0.004 + Math.random() * 0.008, 3200);
+      // uneven gaps, with the odd repeated stutter
+      t += Math.random() < 0.25 ? 0.011 : 0.018 + Math.random() * 0.034;
+    }
+    blip(c, dest, t, 110, 0.05, "sawtooth");
+    tick(c, dest, t + 0.05, 0.012, 5000);
   },
 
   close() {
@@ -184,8 +250,16 @@ export const sfx = {
     burst(0.07, 0.25, "bandpass", 1200, 2);
   },
 
+  /** UI click: two crushed ticks a hair apart. */
   click() {
-    burst(0.02, 0.3, "highpass", 2500);
+    const c = ensure();
+    if (!c) return;
+    const dest = crusher(c, 0.13);
+    if (!dest) return;
+    const t = c.currentTime + 0.003;
+    blip(c, dest, t, 1900, 0.007);
+    tick(c, dest, t, 0.006, 3500);
+    blip(c, dest, t + 0.022, 640, 0.005);
   },
 
   chime() {

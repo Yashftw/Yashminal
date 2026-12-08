@@ -16,7 +16,7 @@ const Visual = ({ project }: { project: Project }) => {
         <img
           src={project.image}
           alt={`${project.name} main screen`}
-          loading="lazy"
+          decoding="async"
           onError={() => setFailed(true)}
           className="proj-shot absolute inset-0 h-full w-full object-cover object-top"
         />
@@ -57,6 +57,11 @@ const Visual = ({ project }: { project: Project }) => {
       >
         {project.id}
       </span>
+      {hasShot && project.mock && (
+        <span className="absolute bottom-2 right-2 border border-border/60 bg-background/85 px-1.5 py-0.5 font-pixel text-[7px] tracking-wider text-muted-foreground">
+          CONCEPT PREVIEW
+        </span>
+      )}
     </div>
   );
 };

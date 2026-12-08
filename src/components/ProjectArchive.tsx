@@ -14,6 +14,8 @@ export interface Project {
   githubUrl?: string;
   websiteUrl?: string;
   image?: string; // main-screen screenshot, served from /public/projects
+  /** The image is an illustration standing in for a real screenshot. */
+  mock?: boolean;
   accent: string; // HSL triplet, e.g. "270 85% 60%"
   icon: string;
   sysLabel: string;
@@ -29,7 +31,7 @@ export const projects: Project[] = [
     details: "Automated PDF-to-flashcard generation with Gemini prompts, with FSRS spaced repetition scheduling for optimal learning.",
     githubUrl: "https://github.com/Yashftw/Brainblox",
     websiteUrl: "https://pixel-perfect-vision-cuemath-flashc-opal.vercel.app/",
-    image: "/projects/brainblox.png",
+    image: "/projects/brainblox.webp",
     accent: "270 85% 65%",
     icon: "⌬",
     sysLabel: "NEURAL.SYS",
@@ -60,7 +62,8 @@ export const projects: Project[] = [
       "Every step is orchestrated and monitored as a serverless workflow in AWS Step Functions.",
     ],
     githubUrl: "https://github.com/Yashftw/Serverless-document-intelligence-pipeline",
-    image: "/projects/docintel.png",
+    websiteUrl: "https://serverless-document-intelligence-pi.vercel.app/",
+    image: "/projects/docintel.webp",
     accent: "160 84% 45%",
     icon: "⚡",
     sysLabel: "DOCINTEL.SYS",
@@ -73,7 +76,8 @@ export const projects: Project[] = [
     description: "A retrieval-augmented generation agent that runs fully offline on a local machine.",
     details: "Answers questions over Wikipedia data using Llama and TinyLlama models with a ChromaDB vector store, with zero cloud dependency.",
     githubUrl: "https://github.com/Yashftw",
-    image: "/projects/local-rag.png",
+    image: "/projects/local-rag.svg",
+    mock: true,
     accent: "185 85% 55%",
     icon: "⬡",
     sysLabel: "LOCAL.RAG",
@@ -85,7 +89,8 @@ export const projects: Project[] = [
     techStack: ["Azure", "AWS", "GCP", "React", "Node.js"],
     description: "Cost visibility dashboard aggregating spend across Azure/AWS/GCP with anomaly signals.",
     details: "Architecture: REST-based aggregation service + dashboard UI; structured data pipeline for cross-cloud normalization and monthly trend analysis.",
-    image: "/projects/cloud-cost.png",
+    image: "/projects/cloud-cost.svg",
+    mock: true,
     accent: "197 100% 50%",
     icon: "☁",
     sysLabel: "LEDGER.SYS",
@@ -112,7 +117,7 @@ export const projects: Project[] = [
     description: "A Chrome extension that saves YouTube videos into a categorized, in-browser library.",
     details: "Manifest V3 extension with a lightweight popup, content script, and background service worker. Videos are sorted into Project, Study, and Watch Later shelves and kept in persistent browser storage, replacing scattered bookmarks and notes.",
     githubUrl: "https://github.com/Yashftw/TubeShelf",
-    image: "/projects/tubeshelf.png",
+    image: "/projects/tubeshelf.webp",
     accent: "0 85% 60%",
     icon: "▶",
     sysLabel: "SHELF.EXT",
@@ -128,7 +133,8 @@ export const projects: Project[] = [
       "Led a 5-member team and delivered 2 weeks ahead of schedule.",
       "Took the team through a patent application filing for the system.",
     ],
-    image: "/projects/sentiment.png",
+    image: "/projects/sentiment.svg",
+    mock: true,
     accent: "48 95% 58%",
     icon: "◉",
     sysLabel: "SENTIMENT.ML",

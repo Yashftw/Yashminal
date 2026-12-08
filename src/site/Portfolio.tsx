@@ -3,6 +3,9 @@ import {
   Award,
   BadgeCheck,
   Briefcase,
+  Download,
+  ExternalLink,
+  FileText,
   FolderGit2,
   GraduationCap,
   Link2,
@@ -19,6 +22,7 @@ import {
   Volume2,
   VolumeX,
   Wrench,
+  X,
 } from "lucide-react";
 import { GridScan } from "@/components/GridScan";
 import CRTOverlay from "@/components/CRTOverlay";
@@ -35,6 +39,7 @@ import { useTheme } from "@/os/theme";
 import type { OSApi } from "@/os/types";
 import GlitchSection, { GlitchItem } from "./GlitchSection";
 import ProjectShowcase from "./ProjectShowcase";
+import { RESUME_PDF, RESUME_PREVIEW } from "./preload";
 import { achievements, certifications, education, experience, role, skillGroups, summary, tagline } from "./resume";
 
 interface Props {
@@ -43,7 +48,6 @@ interface Props {
 }
 
 const NAV_H = 40;
-const RESUME = "/Yashraj-Yadav-Resume.pdf";
 
 const NAV = [
   { id: "about", label: "About" },
@@ -122,6 +126,7 @@ const Portfolio = ({ onRestart, onShutdown }: Props) => {
   const [muted, setMuted] = useState(sfx.isMuted());
   const [active, setActive] = useState("home");
   const [doomOn, setDoomOn] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => sfx.subscribe(() => setMuted(sfx.isMuted())), []);
@@ -165,13 +170,38 @@ const Portfolio = ({ onRestart, onShutdown }: Props) => {
 
   const toggleMute = useCallback(() => sfx.setMuted(!sfx.isMuted()), []);
 
-  const openApp = useCallback((appId: string) => {
-    if (appId === "resume") {
-      window.open(RESUME, "_blank", "noopener,noreferrer");
-      return;
-    }
-    goTo(SECTION_FOR[appId] ?? appId);
+  const openResume = useCallback(() => {
+    sfx.zap();
+    setResumeOpen(true);
   }, []);
+  const closeResume = useCallback(() => {
+    sfx.close();
+    setResumeOpen(false);
+  }, []);
+
+  /* resume viewer: Escape closes it, and the page behind stops scrolling */
+  useEffect(() => {
+    if (!resumeOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeResume();
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [resumeOpen, closeResume]);
+
+  const openApp = useCallback(
+    (appId: string) => {
+      if (appId === "resume") {
+        openResume();
+        return;
+      }
+      goTo(SECTION_FOR[appId] ?? appId);
+    },
+    [openResume],
+  );
 
   const os: OSApi = useMemo(
     () => ({ openApp, restart: onRestart, shutdown: onShutdown, toggleTheme, toggleMute, dark, muted }),
@@ -238,6 +268,13 @@ const Portfolio = ({ onRestart, onShutdown }: Props) => {
               </button>
             );
           })}
+          <button
+            onClick={openResume}
+            className="interactive flex h-8 shrink-0 items-center gap-1.5 border-2 border-primary/70 bg-primary/10 px-2.5 font-terminal text-base text-primary hover:bg-primary/25"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Resume
+          </button>
         </div>
 
         <div className="flex shrink-0 items-center gap-2.5 border-l-2 border-border pl-2.5 pr-1.5">
@@ -291,7 +328,7 @@ const Portfolio = ({ onRestart, onShutdown }: Props) => {
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <HeroButton label="VIEW PROJECTS" onClick={() => jump("projects")} />
-            <HeroButton label="RESUME.PDF" href={RESUME} />
+            <HeroButton label="RESUME" onClick={openResume} />
             <HeroButton label="CONTACT" onClick={() => jump("contact")} />
           </div>
 
@@ -558,6 +595,68 @@ const Portfolio = ({ onRestart, onShutdown }: Props) => {
           </footer>
         </div>
       </main>
+
+      {/* ---------- resume viewer: only opens from a button ---------- */}
+      {resumeOpen && (
+        <div
+          className="fixed inset-0 z-[9500] flex items-start justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-sm sm:p-6"
+          style={{ paddingTop: NAV_H + 12 }}
+          onClick={closeResume}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Resume"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="os-window os-window-focus win-open relative flex w-full max-w-3xl flex-col border-2 border-primary bg-card"
+          >
+            <div className="flex shrink-0 select-none items-center gap-2 border-b-2 border-border bg-gradient-to-r from-primary/30 to-accent px-2.5 py-1.5">
+              <FileText className="h-4 w-4 shrink-0 text-primary" />
+              <h2 className="flex-1 truncate font-pixel text-[10px] tracking-wider text-primary">Resume.pdf</h2>
+              <button
+                onClick={closeResume}
+                aria-label="Close resume"
+                className="interactive flex h-6 w-6 items-center justify-center border border-border text-muted-foreground hover:bg-destructive/80 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 border-b-2 border-border bg-background/60 px-3 py-2.5">
+              <a
+                href={RESUME_PDF}
+                download="Yashraj-Yadav-Resume.pdf"
+                className="interactive flex items-center gap-2 border-2 border-primary bg-primary/15 px-3 py-1.5 font-pixel text-[9px] tracking-wider text-primary hover:bg-primary/30"
+              >
+                <Download className="h-3.5 w-3.5" />
+                DOWNLOAD PDF
+              </a>
+              <a
+                href={RESUME_PDF}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="interactive flex items-center gap-2 border-2 border-border/70 px-3 py-1.5 font-pixel text-[9px] tracking-wider text-muted-foreground hover:border-primary hover:text-primary"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                OPEN IN NEW TAB
+              </a>
+            </div>
+
+            <div className="bg-black/50 p-2 sm:p-4">
+              <img
+                src={RESUME_PREVIEW}
+                alt="Resume of Yashraj Yadav"
+                width={1191}
+                height={1684}
+                decoding="async"
+                className="mx-auto block h-auto w-full border border-border/60 bg-white"
+              />
+            </div>
+
+            <div aria-hidden="true" className="win-tear pointer-events-none absolute inset-0 z-20" />
+          </div>
+        </div>
+      )}
 
       <Guide mobile={mobile} anchored />
     </>

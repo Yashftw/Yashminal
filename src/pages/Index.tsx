@@ -2,6 +2,10 @@ import { useCallback, useState } from "react";
 import BootSequence from "@/os/BootSequence";
 import Portfolio from "@/site/Portfolio";
 import { sfx } from "@/os/sound";
+import { preloadImages } from "@/site/preload";
+
+// start fetching pictures immediately, while the boot sequence plays
+preloadImages();
 
 type Phase = "boot" | "desktop" | "off";
 
